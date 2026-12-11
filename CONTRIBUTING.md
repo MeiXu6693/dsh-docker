@@ -76,7 +76,9 @@ the only input to the image's moving tags.
 
 The image tag is the upstream version, unchanged, on every build: `:0.2.1-rc.4` whether it is
 the first build or a rebuild. Releases carry the build number instead: the first is
-`dsh-v0.2.1-rc.4`, the second adds `-r1`, the third `-r2`. Component updates and forced builds increment the counter. Internally,
+`dsh-v0.2.1-rc.4`, the second adds `-r1`, the third `-r2`. A Release's title is upstream's own
+title (`v0.2.1-rc.4`); only a rebuild, which upstream has no counterpart for, appends
+`(build N)`. Component updates and forced builds increment the counter. Internally,
 `DSH_REVISION` counts builds from 1, so the suffix is revision minus one. The next counter
 is one above the highest recorded build for that DSH version, using numeric order and
 including drafts to avoid collisions. A failure before any Release is recorded does not

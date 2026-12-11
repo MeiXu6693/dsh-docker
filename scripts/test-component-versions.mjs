@@ -22,6 +22,7 @@ const first = await resolve()
 assert.equal(first.build, true)
 assert.equal(first.image_version, '0.2.1-rc.4')
 assert.equal(first.release_tag, 'dsh-v0.2.1-rc.4')
+assert.equal(first.release_title, 'v0.2.1-rc.4')
 assert.equal(first.remote_signin, 'v0.2.1')
 assert.equal(first.node, '24.21.0')
 const body = `Release notes\n<!-- dsh-build-inputs: ${first.build_inputs} -->`
@@ -29,6 +30,7 @@ assert.equal((await resolve({ body })).build, false)
 assert.equal((await resolve({ body, force: true })).revision, 2)
 assert.equal((await resolve({ body, force: true })).image_version, '0.2.1-rc.4')
 assert.equal((await resolve({ body, force: true })).release_tag, 'dsh-v0.2.1-rc.4-r1')
+assert.equal((await resolve({ body, force: true })).release_title, 'v0.2.1-rc.4 (build 2)')
 assert.equal((await resolve({ body, node: '25.0.0' })).revision, 2)
 assert.equal((await resolve({ body: 'Legacy release without metadata' })).build, true)
 assert.equal((await resolve({ body, caddy: release('2.12.0') })).build, true)
@@ -45,6 +47,7 @@ const history = [
   { tag_name: 'dsh-v0.2.1-rc.4', body },
 ]
 assert.equal((await resolve({ revisions: history, force: true })).revision, 12)
+assert.equal((await resolve({ revisions: history, force: true })).release_title, 'v0.2.1-rc.4 (build 12)')
 assert.equal((await resolve({ revisions: history })).revision, 11)
 assert.equal((await resolve({ revisions: history, dsh: '0.2.2' })).revision, 1)
 assert.equal((await resolve({ revisions: [...history, { tag_name: 'dsh-v0.2.1-rc.4-r11', draft: true }], force: true })).revision, 13)

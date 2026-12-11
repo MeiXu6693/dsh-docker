@@ -61,9 +61,13 @@ export async function resolveComponents({ dsh, node, repository, force = false, 
   const revision = build ? (revisions[0]?.revision ?? 0) + 1 : published.revision
   if (!Number.isSafeInteger(revision)) throw new Error('Build revision overflow')
   // Image tags mirror DSH versions exactly; only Release tags carry the build suffix.
+  // The Release title copies upstream's (`v<version>`, e.g. `v0.2.3-alpha.4`). Upstream has
+  // no rebuild concept, so only a rebuild — which has no upstream name to mirror — appends
+  // one; a rebuild of the same version is still distinguishable by its `-rN` tag.
   return { caddy, remote_signin: remoteSignin, node, build_inputs: inputs, build,
     revision, image_version: dsh,
-    release_tag: revision === 1 ? baseTag : `${baseTag}-r${revision - 1}` }
+    release_tag: revision === 1 ? baseTag : `${baseTag}-r${revision - 1}`,
+    release_title: revision === 1 ? `v${dsh}` : `v${dsh} (build ${revision})` }
 
 }
 

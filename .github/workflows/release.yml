@@ -12,7 +12,9 @@ name: release
 #
 # Image tags mirror DSH versions exactly: every build of a version pushes `:<version>`,
 # and a rebuild re-points that same tag. Each build still gets its own Release, with a
-# unique tag (`dsh-v<version>`, then `-r1`, `-r2`).
+# unique tag (`dsh-v<version>`, then `-r1`, `-r2`). The Release title mirrors upstream's
+# own title (`v<version>`); only a rebuild, which upstream has no name for, adds a build
+# number.
 #
 # The moving tags are upstream's own npm dist-tags, one for one: the image's `latest` is
 # the image of the version npm's `latest` names, `alpha` is npm's `alpha`, and so on. No
@@ -92,6 +94,7 @@ jobs:
       revision: ${{ steps.components.outputs.revision }}
       image_version: ${{ steps.components.outputs.image_version }}
       release_tag: ${{ steps.components.outputs.release_tag }}
+      release_title: ${{ steps.components.outputs.release_title }}
     steps:
       - uses: actions/checkout@v6
 
@@ -348,6 +351,7 @@ jobs:
           version='${{ needs.resolve.outputs.version }}'
           image_version='${{ needs.resolve.outputs.image_version }}'
           tag='${{ needs.resolve.outputs.release_tag }}'
+          title='${{ needs.resolve.outputs.release_title }}'
           # The moving tags are upstream's own dist-tags, so the notes name exactly the
           # ones this build set instead of claiming `latest` every time.
           alias_list=''
@@ -408,5 +412,5 @@ jobs:
           # re-pointed by each rebuild.
           gh release create "${tag}" \
             --target "${GITHUB_SHA}" \
-            --title "DSH ${version} (build ${{ needs.resolve.outputs.revision }})" \
+            --title "${title}" \
             --notes-file notes.md
