@@ -54,14 +54,18 @@ RUN set -eux; \
     rm -rf /root/.npm
 
 # Published npm packages carry a lot that no runtime reads: TypeScript sources and
-# declarations, source maps, documentation and test fixtures.
+# declarations, source maps and test fixtures. Runtime Markdown is kept (skills read
+# assets such as assets/computer-use.md at runtime), and example(s)/ directories are
+# kept whole as possible agent-readable references; test/.github directories are
+# removed whole.
 # scripts/prune-node-modules.mjs removes exactly that, with rules instead of
 # blanket extension matching, and reports what each rule cost.
 #
 # Deliberate properties, because this must never get in the way of a release:
 #   * it never removes a package, and never asserts anything about which packages
 #     upstream ships — a renamed, added or dropped dependency is a no-op here;
-#   * it never touches a functional file (.js/.mjs/.wasm/assets) or a licence file;
+#   * it never touches a functional file (.js/.mjs/.wasm/assets), a licence file, or
+#     Markdown outside the disposable test/.github directories;
 #   * if it fails for any reason the build continues with a warning, so a bug in
 #     the pruning can never block a release.
 # Measured on 0.2.1-alpha.3: node_modules 834 MB -> 485 MB.

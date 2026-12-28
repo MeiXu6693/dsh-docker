@@ -43,6 +43,9 @@ node scripts/test-component-versions.mjs
 node scripts/test-resolve-node.mjs
 node scripts/test-resolve-channels.mjs
 
+echo '== dependency pruning =='
+node scripts/test-prune-node-modules.mjs
+
 echo '== documentation =='
 # Anchors, relative links, and the English/Chinese tracks of every document that has
 # both. The self-test runs here as well: a gate that has quietly stopped biting is

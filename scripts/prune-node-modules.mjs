@@ -3,9 +3,12 @@
  * Strip what no runtime needs out of a production `node_modules` tree.
  *
  * Published npm packages carry build-time material that inflates an image for
- * nothing: TypeScript sources and declarations, source maps, documentation and
- * test fixtures. Measured on @deepseek-ai/dsh 0.2.1-alpha.3, that was ~270 MB of
- * an 834 MB tree (plus 146 MB of optional LibreOffice wasm assets).
+ * nothing: TypeScript sources and declarations, source maps and test fixtures.
+ * Runtime Markdown is never removed: packages ship runtime-read documentation,
+ * such as a skill's assets/computer-use.md. Disposable test/.github directories
+ * are dropped whole; example(s)/ directories are always kept.
+ * Measured on @deepseek-ai/dsh 0.2.1-alpha.3, that was ~270 MB of an 834 MB tree
+ * (plus 146 MB of optional LibreOffice wasm assets).
  *
  * No package is ever removed, only build-time files inside packages: DeepSeek's
  * own packages keep every functional file (their .js/.mjs/.wasm/assets and their
@@ -20,7 +23,8 @@
  * Only then are TypeScript sources removed.
  *
  * Licence files (LICENSE, COPYING, NOTICE, AUTHORS — with or without an
- * extension) are never touched: MIT/BSD require them to travel with the code.
+ * extension) and Markdown files outside the dropped test/.github directories are
+ * never touched.
  *
  * Usage: node scripts/prune-node-modules.mjs [--root=/app/node_modules]
  *                                            [--dry-run]
@@ -50,12 +54,15 @@ const dryRun = hasFlag('dry-run')
  */
 
 const LICENCE = /^(licen[cs]e|copying|notice|authors|contributors)(\..*)?$/i
-const DOC = /\.(md|markdown)$/i
+const MARKDOWN = /\.(md|markdown)$/i
 const DECLARATION = /\.d\.(ts|mts|cts)$/i
 const SOURCE = /\.(ts|mts|cts)$/i
 const COMPILED = /\.(js|cjs|mjs)$/
 const JUNK_FILE = /(\.tsbuildinfo|\.tgz)$|^\.(eslintrc|prettierrc)|^tsconfig.*\.json$/i
-const JUNK_DIR = /^(test|tests|__tests__|__mocks__|example|examples|\.github|\.vscode)$/
+// Keep example(s)/ entirely: besides Markdown, those files can be agent-readable
+// reference material at runtime. The remaining names are build/test material and
+// are dropped as whole directories.
+const JUNK_DIR = /^(test|tests|__tests__|__mocks__|\.github|\.vscode)$/
 
 
 const removed = new Map()
@@ -154,15 +161,14 @@ for (const pkgDir of packages) {
   const pristine = entryPointsUseTypeScript(pkgDir)
   let hasCompiled = false
   walkFiles(pkgDir, (file, name) => {
-    if (LICENCE.test(name)) return
+    if (LICENCE.test(name) || MARKDOWN.test(name)) return
     if (COMPILED.test(name)) hasCompiled = true
   })
   walkFiles(pkgDir, (file, name) => {
-    if (LICENCE.test(name)) return
+    if (LICENCE.test(name) || MARKDOWN.test(name)) return
     if (DECLARATION.test(name)) return drop(file, 'declarations (.d.ts)')
     if (/\.map$/i.test(name)) return drop(file, 'source maps')
     if (JUNK_FILE.test(name)) return drop(file, 'build config')
-    if (DOC.test(name)) return drop(file, 'documentation')
     if (!SOURCE.test(name)) return
     // TypeScript source: only safe when the package actually ships compiled
     // JavaScript and none of its entry points resolve to a .ts file.
